@@ -16,10 +16,10 @@ def summarize_clips(clips: list[Clip]) -> dict:
     longClipsIds = [clip.id for clip in clips if clip.duration_sec > 10.0]    
     return {
         "total_clips": total_clips,
-        "labeled_clips": labeled_clips,
-        "ublabeled_clips": ublabeled_clips,
+        "labelled_clips": labeled_clips,
+        "unlabelled_clips": ublabeled_clips,
         "average_duration_sec": average_duration_sec,
-        "longClipsIds": longClipsIds
+        "long_clip_ids": longClipsIds
     }
     
 def main() -> None:
