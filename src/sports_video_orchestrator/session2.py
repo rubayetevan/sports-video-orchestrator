@@ -1,7 +1,8 @@
-from session1 import Clip
+
 import json
 import asyncio
 import time
+from sports_video_orchestrator.session1 import Clip
 
 async def analyze_clip(clip: Clip) -> dict:
     delay = clip.duration_sec/10
@@ -43,6 +44,8 @@ async def main() -> None:
 
     print(f"Sequential: {sequential_elapsed:.2f}s")
     print(f"Concurrent: {concurrent_elapsed:.2f}s")
+    print("Sequential results:", sequential_results)
+    print("Concurrent results:", concurrent_results)
     
 if __name__ == "__main__":
     asyncio.run(main())
