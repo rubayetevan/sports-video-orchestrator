@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel, Field, PositiveInt
+from pydantic import BaseModel, Field, NonNegativeFloat, NonNegativeInt, PositiveInt
 
 from sports_video_orchestrator.session1 import Clip, summarize_clips
 
@@ -9,11 +9,11 @@ class ClipIn(BaseModel):
     label: str | None = None
     
 class SummaryOut(BaseModel):
-    total_clips: PositiveInt
-    labelled_clips: PositiveInt
-    unlabelled_clips: PositiveInt
-    average_duration_sec: float = Field(gt=0)
-    long_clip_ids: list[str]
+    total_clips: NonNegativeInt
+    labelled_clips: NonNegativeInt
+    unlabelled_clips: NonNegativeInt
+    average_duration_sec: NonNegativeFloat
+    long_clip_ids: list[str] = Field(default_factory=list)
     
     
 app = FastAPI()
