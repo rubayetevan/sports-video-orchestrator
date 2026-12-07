@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import FastAPI
 from pydantic import BaseModel, Field, NonNegativeFloat, NonNegativeInt
 
@@ -23,7 +25,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 @app.post("/summarize", response_model=SummaryOut)
-def summarize(clips_in: list[ClipIn]) -> SummaryOut:
+def summarize(clips_in: Annotated[list[ClipIn], Field(min_length=1)]) -> SummaryOut:
     clips = [
         Clip(id=item.id, duration_sec=item.duration_sec, label=item.label)
         for item in clips_in

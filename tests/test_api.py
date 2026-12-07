@@ -43,7 +43,35 @@ def test_summarize_rejects_non_positive_duration():
     assert response.status_code == 422
 
 
-def test_summarize_empty_list_returns_server_error():
+def test_summarize_rejects_non_numeric_duration():
+    response = client.post(
+        "/summarize",
+        json=[{"id": "c1", "duration_sec": "ten", "label": "pass"}],
+    )
+
+    assert response.status_code == 422
+
+
+def test_summarize_all_labelled_zero_unlabelled():
+    response = client.post(
+        "/summarize",
+        json=[
+            {"id": "c1", "duration_sec": 8.0, "label": "pass"},
+            {"id": "c2", "duration_sec": 12.0, "label": "shot"},
+        ],
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "total_clips": 2,
+        "labelled_clips": 2,
+        "unlabelled_clips": 0,
+        "average_duration_sec": 10.0,
+        "long_clip_ids": ["c2"],
+    }
+
+
+def test_summarize_empty_list_rejected():
     client_without_exception_propagation = TestClient(
         app,
         raise_server_exceptions=False,
@@ -54,4 +82,4 @@ def test_summarize_empty_list_returns_server_error():
         json=[],
     )
 
-    assert response.status_code == 500
+    assert response.status_code == 422
