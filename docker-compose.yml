@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: svo
+      POSTGRES_PASSWORD: svo
+      POSTGRES_DB: svo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svo -d svo"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://svo:svo@db:5432/svo
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
