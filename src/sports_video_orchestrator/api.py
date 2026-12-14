@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sports_video_orchestrator.db import ClipRow, get_db, init_db
+from sports_video_orchestrator.analysis import Analyser, ClipAnalysis, GeminiAnalyser
 
 class ClipIn(BaseModel):
     id: str
@@ -74,4 +75,21 @@ def summarize_stored(db: Annotated[Session, Depends(get_db)]) -> SummaryOut:
     ]
     result = summarize_clips(clips)
     return SummaryOut(**result)
+
+
+def get_analyser() -> Analyser:
+    return GeminiAnalyser()
+
+
+@app.post("/clips/{clip_id}/analyse", response_model=ClipAnalysis)
+def analyse_clip(
+    clip_id: str,
+    db: Annotated[Session, Depends(get_db)],
+    analyser: Annotated[Analyser, Depends(get_analyser)],
+) -> ClipAnalysis:
+    row = db.get(ClipRow, clip_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="clip not found")
+    clip = Clip(id=row.id, duration_sec=row.duration_sec, label=row.label)
+    return analyser.analyse(clip)
     
