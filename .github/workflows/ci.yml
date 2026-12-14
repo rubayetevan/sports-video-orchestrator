@@ -27,13 +27,16 @@ jobs:
 
       - name: Smoke test the container
         run: |
-          docker run -d --name svo -p 8000:8000 svo-api
+          docker run -d --name svo -p 8000:8000 -e DATABASE_URL=sqlite:///./svo.db svo-api
           for i in $(seq 1 15); do
             curl -sf http://localhost:8000/health && break || sleep 1
           done
           curl -sf http://localhost:8000/health
-          curl -sf -X POST http://localhost:8000/summarize \
+          curl -sf -X POST http://localhost:8000/clips \
             -H "Content-Type: application/json" \
-            -d '[{"id":"c1","duration_sec":8.5,"label":"pass"},{"id":"c2","duration_sec":12.0,"label":"shot"}]' \
-            | grep -q '"unlabelled_clips":0'
+            -d '{"id":"c1","duration_sec":8.5,"label":"pass"}'
+          curl -sf -X POST http://localhost:8000/clips \
+            -H "Content-Type: application/json" \
+            -d '{"id":"c2","duration_sec":12.0,"label":"shot"}'
+          curl -sf http://localhost:8000/summarize | grep -q '"unlabelled_clips":0'
           docker logs svo
